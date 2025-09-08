@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Musical Fingers - Do Re Mi Fa So La Si Do</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #a0a0a0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .video-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+            transform: scaleX(-1);
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform: scaleX(-1);
+            pointer-events: none;
+        }
+
+        .status {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .status.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .current-notes {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .current-notes h3 {
+            color: #ffffff;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .notes-display {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #667eea;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hands-section {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hands-section h3 {
+            color: #ffffff;
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .hands-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .hand-group h4 {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .gestures-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .gesture-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .gesture-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .gesture-item.active {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .gesture-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .gesture-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            text-align: center;
+        }
+
+        .gesture-info {
+            flex: 1;
+        }
+
+        .gesture-note {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+        }
+
+        .gesture-desc {
+            font-size: 0.8rem;
+            color: #a0a0a0;
+        }
+
+        .audio-indicator {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .audio-indicator.show {
+            display: block;
+        }
+
+        .instrument-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .instrument-selector label {
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+
+        .instrument-selector select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .hands-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Musical Fingers</h1>
+            <p>Touch your thumb to other fingers and create beautiful melodies with hand gestures</p>
+        </div>
+
+        <div class="main-grid">
+            <div class="video-section">
+                <div class="controls">
+                    <button class="btn" id="startBtn" onclick="startDetection()">Start Camera & Audio</button>
+                    <button class="btn btn-secondary" id="stopBtn" onclick="stopDetection()" disabled>Stop</button>
+                    <button class="btn btn-secondary" id="testAudioBtn" onclick="testAudio()">Test Audio</button>
+                </div>
+
+                <div class="instrument-selector">
+                    <label for="instrumentSelect">Select Instrument:</label>
+                    <select id="instrumentSelect" onchange="switchInstrument()">
+                        <option value="piano">Piano</option>
+                        <option value="guitar">Guitar</option>
+                    </select>
+                </div>
+
+                <div class="video-container">
+                    <video id="video" autoplay muted playsinline width="640" height="480"></video>
+                    <canvas id="canvas" width="640" height="480"></canvas>
+                </div>
+
+                <div class="status" id="status">
+                    Ready to start! Click "Start Camera & Audio" to begin
+                </div>
+
+                <div class="audio-indicator" id="audioStatus">
+                    🎵 Audio initialized successfully
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="current-notes">
+                    <h3>Now Playing</h3>
+                    <div class="notes-display" id="currentNotes">
+                        Make gestures to play notes
+                    </div>
+                </div>
+
+                <div class="hands-section">
+                    <h3>Hand Gestures</h3>
+                    <div class="hands-grid" id="gestureMappings">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+    <script>
+        let camera, hands;
+        let videoElement, canvasElement, canvasCtx;
+        let audioContext;
+        let isRunning = false;
+        let currentInstrument = 'piano';
+
+        // Musical note frequencies and chords
+        const noteFrequencies = {
+            // C major scale
+            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25,
+
+            // Major chords (Root, Major Third, Perfect Fifth)
+            'C_MAJOR': [261.63, 329.63, 392.00],
+            'D_MAJOR': [293.66, 369.99, 440.00],
+            'E_MAJOR': [329.63, 415.30, 493.88],
+            'F_MAJOR': [349.23, 440.00, 523.25],
+            'G_MAJOR': [392.00, 493.88, 587.33],
+            'A_MAJOR': [440.00, 554.37, 659.25],
+            'B_MAJOR': [493.88, 622.25, 739.99],
+            'C_MAJOR_HIGH': [523.25, 659.25, 783.99]
+        };
+
+        const instrumentConfigs = {
+            piano: {
+                waveType: 'sine',
+                gestureMap: {
+                    'right-thumb-index': 'C4',
+                    'right-thumb-middle': 'D4',
+                    'right-thumb-ring': 'E4',
+                    'right-thumb-pinky': 'F4',
+                    'left-thumb-index': 'G4',
+                    'left-thumb-middle': 'A4',
+                    'left-thumb-ring': 'B4',
+                    'left-thumb-pinky': 'C5'
+                },
+                displayMap: {
+                    'right-thumb-index': { note: 'DO', desc: 'Thumb + Index' },
+                    'right-thumb-middle': { note: 'RE', desc: 'Thumb + Middle' },
+                    'right-thumb-ring': { note: 'MI', desc: 'Thumb + Ring' },
+                    'right-thumb-pinky': { note: 'FA', desc: 'Thumb + Pinky' },
+                    'left-thumb-index': { note: 'SO', desc: 'Thumb + Index' },
+                    'left-thumb-middle': { note: 'LA', desc: 'Thumb + Middle' },
+                    'left-thumb-ring': { note: 'SI', desc: 'Thumb + Ring' },
+                    'left-thumb-pinky': { note: 'DO_HIGH', desc: 'Thumb + Pinky' }
+                }
+            },
+            guitar: {
+                waveType: 'sawtooth',
+                gestureMap: {
+                    'right-thumb-index': 'C_MAJOR',
+                    'right-thumb-middle': 'D_MAJOR',
+                    'right-thumb-ring': 'E_MAJOR',
+                    'right-thumb-pinky': 'F_MAJOR',
+                    'left-thumb-index': 'G_MAJOR',
+                    'left-thumb-middle': 'A_MAJOR',
+                    'left-thumb-ring': 'B_MAJOR',
+                    'left-thumb-pinky': 'C_MAJOR_HIGH'
+                },
+                displayMap: {
+                    'right-thumb-index': { note: 'C', desc: 'Thumb + Index' },
+                    'right-thumb-middle': { note: 'D', desc: 'Thumb + Middle' },
+                    'right-thumb-ring': { note: 'E', desc: 'Thumb + Ring' },
+                    'right-thumb-pinky': { note: 'F', desc: 'Thumb + Pinky' },
+                    'left-thumb-index': { note: 'G', desc: 'Thumb + Index' },
+                    'left-thumb-middle': { note: 'A', desc: 'Thumb + Middle' },
+                    'left-thumb-ring': { note: 'B', desc: 'Thumb + Ring' },
+                    'left-thumb-pinky': { note: 'C', desc: 'Thumb + Pinky' }
+                }
+            }
+        };
+
+        let oscillators = {};
+        let gainNodes = {};
+        let activeGestures = new Set();
+        let strummingInterval;
+
+        function updateStatus(message, type = 'success') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = 'status';
+            if (type !== 'success') {
+                statusEl.classList.add(type);
+            }
+        }
+
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+                document.getElementById('audioStatus').classList.add('show');
+                console.log('Audio context initialized successfully');
+                return true;
+            } catch (error) {
+                console.error('Error initializing audio:', error);
+                updateStatus('Audio not supported in this browser', 'error');
+                return false;
+            }
+        }
+
+        function testAudio() {
+            if (!audioContext && !initAudio()) return;
+            
+            updateStatus('Testing audio...', 'warning');
+            
+            const config = instrumentConfigs[currentInstrument];
+            const gestures = Object.keys(config.gestureMap);
+            
+            let i = 0;
+            const playNext = () => {
+                if (i < gestures.length) {
+                    const gesture = gestures[i];
+                    const note = config.gestureMap[gesture];
+                    const noteName = Array.isArray(note) ? config.displayMap[gesture].note : note;
+                    
+                    playNote(note);
+                    updateDisplay([gesture]); // Highlight active gesture for test
+                    
+                    setTimeout(() => {
+                        stopNote(note);
+                        i++;
+                        playNext();
+                    }, 400);
+                } else {
+                    updateStatus('Audio test complete!');
+                    updateDisplay([]);
+                }
+            };
+            playNext();
+        }
+
+        function playNote(note, volume = 0.15) {
+            if (!audioContext) return;
+            const config = instrumentConfigs[currentInstrument];
+            const noteKey = Array.isArray(note) ? note.join('-') : note;
+
+            if (oscillators[noteKey]) {
+                // If the note is already playing, check if it's a guitar chord and a new "genjreng" is needed
+                if (currentInstrument === 'guitar' && Array.isArray(noteFrequencies[noteKey])) {
+                    // Stop current chord sound before restarting it
+                    stopNote(note);
+                } else {
+                    return; // Don't restart sound for piano or single notes
+                }
+            }
+
+            try {
+                const frequencies = Array.isArray(noteFrequencies[note]) ? noteFrequencies[note] : [noteFrequencies[note]];
+                const oscillatorGroup = [];
+                const gainNodeGroup = [];
+                const totalNotes = frequencies.length;
+                
+                // For guitar, play notes sequentially with a small delay for strumming effect
+                if (currentInstrument === 'guitar') {
+                    frequencies.forEach((freq, index) => {
+                        setTimeout(() => {
+                            const oscillator = audioContext.createOscillator();
+                            const gainNode = audioContext.createGain();
+                            
+                            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+                            oscillator.type = config.waveType;
+                            
+                            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                            gainNode.gain.linearRampToValueAtTime(volume / totalNotes, audioContext.currentTime + 0.05);
+                            
+                            oscillator.connect(gainNode);
+                            gainNode.connect(audioContext.destination);
+                            
+                            oscillatorGroup.push(oscillator);
+                            gainNodeGroup.push(gainNode);
+                            
+                            oscillator.start();
+                        }, index * 20); // 20ms delay between each note
+                    });
+                } else {
+                    // For piano, play all notes at once
+                    frequencies.forEach(freq => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+                        oscillator.type = config.waveType;
+                        
+                        gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                        gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.05);
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillatorGroup.push(oscillator);
+                        gainNodeGroup.push(gainNode);
+                        
+                        oscillator.start();
+                    });
+                }
+                
+                oscillators[noteKey] = oscillatorGroup;
+                gainNodes[noteKey] = gainNodeGroup;
+                
+            } catch (error) {
+                console.error('Error playing note:', error);
+            }
+        }
+        
+        function stopNote(note) {
+            if (!audioContext) return;
+
+            const noteKey = Array.isArray(note) ? note.join('-') : note;
+            if (!oscillators[noteKey]) return;
+
+            try {
+                const now = audioContext.currentTime;
+                
+                // Stop all individual oscillators within the group
+                oscillators[noteKey].forEach((osc, index) => {
+                    gainNodes[noteKey][index].gain.linearRampToValueAtTime(0.001, now + 0.1);
+                    osc.stop(now + 0.1);
+                });
+                
+                delete oscillators[noteKey];
+                delete gainNodes[noteKey];
+            } catch (error) {
+                console.error('Error stopping note:', error);
+                delete oscillators[noteKey];
+                delete gainNodes[noteKey];
+            }
+        }
+
+        function calculateDistance(point1, point2) {
+            const dx = point1.x - point2.x;
+            const dy = point1.y - point2.y;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        function detectGestures(landmarks) {
+            const detectedGestures = [];
+            const threshold = 0.05;
+            
+            const thumbTip = 4;
+            const indexTip = 8;
+            const middleTip = 12;
+            const ringTip = 16;
+            const pinkyTip = 20;
+            
+            const thumbPos = landmarks[thumbTip];
+            const indexPos = landmarks[indexTip];
+            const middlePos = landmarks[middleTip];
+            const ringPos = landmarks[ringTip];
+            const pinkyPos = landmarks[pinkyTip];
+            
+            const isRightHand = thumbPos.x < indexPos.x;
+            const handPrefix = isRightHand ? 'right' : 'left';
+            
+            // Check if the thumb is close to other fingers
+            if (calculateDistance(thumbPos, indexPos) < threshold) {
+                detectedGestures.push(`${handPrefix}-thumb-index`);
+            }
+            if (calculateDistance(thumbPos, middlePos) < threshold) {
+                detectedGestures.push(`${handPrefix}-thumb-middle`);
+            }
+            if (calculateDistance(thumbPos, ringPos) < threshold) {
+                detectedGestures.push(`${handPrefix}-thumb-ring`);
+            }
+            if (calculateDistance(thumbPos, pinkyPos) < threshold) {
+                detectedGestures.push(`${handPrefix}-thumb-pinky`);
+            }
+            
+            return detectedGestures;
+        }
+
+        function renderGestureMappings() {
+            const gestureMappingsEl = document.getElementById('gestureMappings');
+            gestureMappingsEl.innerHTML = '';
+            
+            const config = instrumentConfigs[currentInstrument];
+            const handGroups = { 'right': 'Right Hand', 'left': 'Left Hand' };
+            const gestureKeys = Object.keys(config.gestureMap);
+
+            for (const hand in handGroups) {
+                const handGroupEl = document.createElement('div');
+                handGroupEl.className = 'hand-group';
+                handGroupEl.innerHTML = `<h4>${handGroups[hand]}</h4><div class="gestures-list"></div>`;
+                
+                const gesturesList = handGroupEl.querySelector('.gestures-list');
+                
+                gestureKeys.filter(key => key.startsWith(hand))
+                           .forEach(gesture => {
+                               const noteInfo = config.displayMap[gesture];
+                               const item = document.createElement('div');
+                               item.className = 'gesture-item';
+                               item.setAttribute('data-gesture', gesture);
+                               item.innerHTML = `
+                                   <div class="gesture-content">
+                                       <div class="gesture-icon">${hand === 'right' ? '👌' : '🤌'}</div>
+                                       <div class="gesture-info">
+                                           <div class="gesture-note">${noteInfo.note}</div>
+                                           <div class="gesture-desc">${noteInfo.desc}</div>
+                                       </div>
+                                   </div>
+                               `;
+                               gesturesList.appendChild(item);
+                           });
+                
+                gestureMappingsEl.appendChild(handGroupEl);
+            }
+        }
+        
+        function updateDisplay(gestures) {
+            document.querySelectorAll('.gesture-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            gestures.forEach(gesture => {
+                const item = document.querySelector(`[data-gesture="${gesture}"]`);
+                if (item) {
+                    item.classList.add('active');
+                }
+            });
+            
+            const currentNotesEl = document.getElementById('currentNotes');
+            const config = instrumentConfigs[currentInstrument];
+            if (gestures.length > 0) {
+                const notes = gestures.map(g => config.displayMap[g].note).filter(n => n);
+                currentNotesEl.textContent = notes.join(' + ');
+            } else {
+                currentNotesEl.textContent = 'Make gestures to play notes';
+            }
+        }
+        
+        function switchInstrument() {
+            const selectElement = document.getElementById('instrumentSelect');
+            const newInstrument = selectElement.value;
+            
+            stopDetection();
+            currentInstrument = newInstrument;
+            renderGestureMappings();
+            updateStatus(`Switched to ${newInstrument.charAt(0).toUpperCase() + newInstrument.slice(1)} mode.`);
+        }
+
+        function onResults(results) {
+            if (!isRunning) return;
+            
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            
+            const currentGestures = new Set();
+            const config = instrumentConfigs[currentInstrument];
+
+            if (results.multiHandLandmarks) {
+                for (const landmarks of results.multiHandLandmarks) {
+                    drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS,
+                                 {color: '#667eea', lineWidth: 2});
+                    drawLandmarks(canvasCtx, landmarks,
+                                {color: '#764ba2', lineWidth: 1, radius: 4});
+                    
+                    const gestures = detectGestures(landmarks);
+                    gestures.forEach(gesture => currentGestures.add(gesture));
+                }
+            }
+
+            const newActiveGestures = Array.from(currentGestures);
+            
+            // Start new notes for newly detected gestures
+            newActiveGestures.forEach(gesture => {
+                if (!activeGestures.has(gesture)) {
+                    const note = config.gestureMap[gesture];
+                    if (note) {
+                        playNote(note);
+                        activeGestures.add(gesture);
+                    }
+                }
+            });
+            
+            // Stop notes for gestures that are no longer detected
+            activeGestures.forEach(gesture => {
+                if (!currentGestures.has(gesture)) {
+                    const note = config.gestureMap[gesture];
+                    if (note) {
+                        stopNote(note);
+                        activeGestures.delete(gesture);
+                    }
+                }
+            });
+            
+            updateDisplay(newActiveGestures);
+            canvasCtx.restore();
+        }
+
+        async function startDetection() {
+            if (!audioContext && !initAudio()) return;
+            
+            try {
+                camera.start();
+                isRunning = true;
+                
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                updateStatus('Camera active! Make gestures to play notes');
+                
+            } catch (error) {
+                console.error('Error starting detection:', error);
+                updateStatus('Error starting camera: ' + error.message, 'error');
+            }
+        }
+
+        function stopDetection() {
+            isRunning = false;
+            
+            if (camera) {
+                camera.stop();
+            }
+            
+            const config = instrumentConfigs[currentInstrument];
+            activeGestures.forEach(gesture => {
+                const note = config.gestureMap[gesture];
+                if (note) stopNote(note);
+            });
+            activeGestures.clear();
+            
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            updateStatus('Camera stopped');
+            
+            updateDisplay([]);
+        }
+
+        window.addEventListener('load', async () => {
+            videoElement = document.getElementById('video');
+            canvasElement = document.getElementById('canvas');
+            canvasCtx = canvasElement.getContext('2d');
+
+            renderGestureMappings();
+
+            try {
+                hands = new Hands({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                    }
+                });
+
+                hands.setOptions({
+                    maxNumHands: 2,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.7,
+                    minTrackingConfidence: 0.5
+                });
+
+                hands.onResults(onResults);
+
+                camera = new Camera(videoElement, {
+                    onFrame: async () => {
+                        if (isRunning) {
+                            await hands.send({image: videoElement});
+                        }
+                    },
+                    width: 640,
+                    height: 480
+                });
+
+                updateStatus('Ready! Click "Start Camera & Audio" to begin');
+                
+            } catch (error) {
+                console.error('Error initializing:', error);
+                updateStatus('Error loading MediaPipe: ' + error.message, 'error');
+            }
+        });
+
+        document.addEventListener('click', () => {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        });
+    </script>
+</body>
+</html>
